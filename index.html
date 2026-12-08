@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бизнес Империя — Idle Tycoon</title>
+<style>
+  /* ═══════════════════════════════════════════
+     DESIGN TOKENS
+     ═══════════════════════════════════════════ */
+  :root {
+    --bg-deep: #06080f;
+    --bg-base: #0b0f1c;
+    --bg-elevated: #131826;
+    --bg-card: #161c2b;
+    --bg-card-hover: #1d2438;
+
+    --border-subtle: rgba(100, 120, 180, 0.10);
+    --border-medium: rgba(100, 120, 180, 0.20);
+    --border-strong: rgba(100, 120, 180, 0.40);
+
+    --text-primary: #eef1fa;
+    --text-secondary: #8b93b2;
+    --text-tertiary: #555e80;
+
+    --accent-gold: #ffd45e;
+    --accent-green: #4ade80;
+    --accent-purple: #a78bfa;
+
+    --grad-gold: linear-gradient(135deg, #ffd45e, #ffa726);
+    --grad-green: linear-gradient(135deg, #4ade80, #22c55e);
+    --grad-purple: linear-gradient(135deg, #a78bfa, #7c3aed);
+    --grad-rainbow: linear-gradient(135deg, #ffd45e 0%, #ff9a5c 50%, #ff4d94 100%);
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+
+    --t-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --t-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif;
+    background: var(--bg-deep);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(60, 80, 160, 0.15), transparent),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(120, 60, 160, 0.08), transparent);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 24px;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ═══════════════════════════════════════════
+     LAYOUT
+     ═══════════════════════════════════════════ */
+  .app {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* ═══════════════════════════════════════════
+     SIDEBAR
+     ═══════════════════════════════════════════ */
+  .sidebar {
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .brand {
+    text-align: center;
+    padding: 4px 0 20px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    background: var(--grad-rainbow);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Avatar */
+  .avatar-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    font-weight: 800;
+    background: var(--bg-elevated);
+    border: 2px solid var(--border-medium);
+    color: var(--text-tertiary);
+    transition: all var(--t-base);
+    user-select: none;
+    position: relative;
+  }
+
+  .avatar.sixseven {
+    background: var(--grad-rainbow);
+    color: #1a1000;
+    border-color: #ffd45e;
+    letter-spacing: -1px;
+    box-shadow:
+      0 0 24px rgba(255, 212, 94, 0.6),
+      0 0 60px rgba(255, 77, 148, 0.3);
+    animation: avatarPulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes avatarPulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.05); }
+  }
+
+  .avatar-name {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+
+  /* Stats */
+  .stats {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent-gold);
+    letter-spacing: -0.5px;
+    font-variant-numeric: tabular-nums;
+    transition: color var(--t-fast);
+  }
+
+  .stat-value.flash { color: var(--accent-green); }
+
+  .stat-value.secondary {
+    font-size: 16px;
+    color: var(--accent-green);
+    font-weight: 700;
+  }
+
+  /* Work button */
+  .work-btn {
+    width: 100%;
+    padding: 18px;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    background: var(--grad-gold);
+    color: #1a1000;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: transform var(--t-fast), box-shadow var(--t-fast), filter var(--t-fast);
+    box-shadow: 0 4px 16px rgba(255, 167, 38, 0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .work-btn small {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.7;
+    letter-spacing: 0.5px;
+  }
+
+  .work-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(255, 167, 38, 0.45);
+    filter: brightness(1.05);
+  }
+
+  .work-btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* Promo */
+  .promo {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .promo input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-medium);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color var(--t-fast), box-shadow var(--t-fast);
+  }
+
+  .promo input::placeholder { color: var(--text-tertiary); }
+
+  .promo input:focus {
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 0 3px rgba(255, 212, 94, 0.1);
+  }
+
+  .promo button {
+    padding: 11px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-medium);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--t-fast), border-color var(--t-fast);
+  }
+
+  .promo button:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-strong);
+  }
+
+  .hint {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    text-align: center;
+    margin-top: 12px;
+    line-height: 1.6;
+  }
+
+  /* ═══════════════════════════════════════════
+     MAIN PANEL
+     ═══════════════════════════════════════════ */
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 4px 12px;
+  }
+
+  .main-title {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    font-weight: 700;
+  }
+
+  .multiplier {
+    font-size: 12px;
+    color: var(--accent-gold);
+    font-weight: 700;
+    padding: 6px 12px;
+    background: rgba(255, 212, 94, 0.08);
+    border: 1px solid rgba(255, 212, 94, 0.2);
+    border-radius: 999px;
+  }
+
+  .businesses {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Business card */
+  .biz {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    transition: all var(--t-base);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .biz::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.02), transparent);
+    opacity: 0;
+    transition: opacity var(--t-base);
+    pointer-events: none;
+  }
+
+  .biz:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-medium);
+    transform: translateX(2px);
+  }
+
+  .biz:hover::before { opacity: 1; }
+
+  .biz.owned {
+    border-color: rgba(74, 222, 128, 0.15);
+  }
+
+  .biz.owned:hover {
+    border-color: rgba(74, 222, 128, 0.3);
+  }
+
+  .biz.locked {
+    opacity: 0.45;
+  }
+
+  .biz.locked:hover {
+    opacity: 0.65;
+  }
+
+  .biz-icon {
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    transition: transform var(--t-base);
+  }
+
+  .biz:hover .biz-icon {
+    transform: scale(1.05);
+  }
+
+  .biz-content {
+    min-width: 0;
+  }
+
+  .biz-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .biz-level {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(167, 139, 250, 0.15);
+    color: var(--accent-purple);
+    border: 1px solid rgba(167, 139, 250, 0.25);
+  }
+
+  .biz-income {
+    font-size: 13px;
+    color: var(--accent-green);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .biz-desc {
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+
+  /* Action button */
+  .action-btn {
+    min-width: 130px;
+    padding: 12px 16px;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: all var(--t-fast);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .action-btn .btn-label {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .action-btn .btn-cost {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .action-btn.buy {
+    background: var(--grad-green);
+    color: #052e16;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.2);
+  }
+
+  .action-btn.buy:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(34, 197, 94, 0.35);
+    filter: brightness(1.08);
+  }
+
+  .action-btn.upgrade {
+    background: var(--grad-purple);
+    color: #f5f3ff;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+  }
+
+  .action-btn.upgrade:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+    filter: brightness(1.1);
+  }
+
+  .action-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .action-btn:disabled {
+    background: var(--bg-elevated);
+    color: var(--text-tertiary);
+    cursor: not-allowed;
+    box-shadow: none;
+    border: 1px solid var(--border-subtle);
+  }
+
+  /* ═══════════════════════════════════════════
+     TOASTS
+     ═══════════════════════════════════════════ */
+  #toasts {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 9999;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .toast {
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-medium);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    animation: toastIn var(--t-base) ease-out;
+    max-width: 90vw;
+    text-align: center;
+    backdrop-filter: blur(12px);
+  }
+
+  .toast.success {
+    border-color: rgba(74, 222, 128, 0.4);
+    color: var(--accent-green);
+  }
+
+  .toast.error {
+    border-color: rgba(248, 113, 113, 0.4);
+    color: #f87171;
+  }
+
+  .toast.gold {
+    border-color: rgba(255, 212, 94, 0.5);
+    color: var(--accent-gold);
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ═══════════════════════════════════════════
+     FLOATING NUMBERS
+     ═══════════════════════════════════════════ */
+  .float {
+    position: fixed;
+    pointer-events: none;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--accent-gold);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    animation: floatUp 900ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    z-index: 9998;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @keyframes floatUp {
+    0%   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -80px) scale(1.4); }
+  }
+
+  /* ═══════════════════════════════════════════
+     RESPONSIVE
+     ═══════════════════════════════════════════ */
+  @media (max-width: 880px) {
+    body { padding: 16px; }
+
+    .app {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .sidebar {
+      position: static;
+    }
+
+    .biz {
+      grid-template-columns: 48px 1fr;
+      gap: 12px;
+    }
+
+    .biz-icon { width: 48px; height: 48px; font-size: 24px; }
+
+    .action-btn {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      justify-content: space-between;
+      padding: 14px 20px;
+      min-width: 0;
+    }
+
+    .action-btn .btn-label,
+    .action-btn .btn-cost {
+      font-size: 13px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .stat-value { font-size: 20px; }
+    .biz-name { font-size: 14px; }
+    .main-header { flex-direction: column; gap: 8px; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ══════════ SIDEBAR ══════════ -->
+  <aside class="sidebar">
+    <div class="card">
+      <div class="brand">Бизнес Империя</div>
+
+      <div class="avatar-section">
+        <div class="avatar" id="avatar">?</div>
+        <div class="avatar-name" id="avatarName">Гость</div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Баланс</div>
+          <div class="stat-value" id="money">0 ₽</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Доход в секунду</div>
+          <div class="stat-value secondary" id="ips">0 ₽/с</div>
+        </div>
+      </div>
+
+      <button class="work-btn" id="workBtn">
+        Работать
+        <small id="clickAmt">+1 ₽ за клик</small>
+      </button>
+
+      <div class="promo">
+        <input id="promoInput" placeholder="Промокод" maxlength="24" autocomplete="off" spellcheck="false">
+        <button id="promoBtn">ОК</button>
+      </div>
+
+      <div class="hint" id="hint">Где-то спрятан секретный код 👀</div>
+    </div>
+  </aside>
+
+  <!-- ══════════ MAIN ══════════ -->
+  <main class="main">
+    <div class="main-header">
+      <div class="main-title">Ваши активы</div>
+      <div class="multiplier" id="multiplier">×1.00</div>
+    </div>
+    <div class="businesses" id="businesses"></div>
+  </main>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════════════════
+   GAME DATA
+   ═══════════════════════════════════════════════════════════ */
+const BUSINESSES = [
+  { id: 'lemon',   name: 'Лимонный киоск',       icon: '🍋', baseCost: 15,        baseIncome: 1,         desc: 'Классика, с которой всё начинается' },
+  { id: 'coffee',  name: 'Кофейня',              icon: '☕', baseCost: 120,       baseIncome: 7,         desc: 'Уютное место для утренних гостей' },
+  { id: 'bakery',  name: 'Пекарня',              icon: '🥐', baseCost: 1400,      baseIncome: 42,        desc: 'Свежий хлеб никогда не выходит из моды' },
+  { id: 'shop',    name: 'Магазин одежды',       icon: '👕', baseCost: 18000,     baseIncome: 260,       desc: 'Модный бутик в центре города' },
+  { id: 'rest',    name: 'Ресторан',             icon: '🍽️', baseCost: 220000,    baseIncome: 1700,      desc: 'Высокая кухня и постоянные клиенты' },
+  { id: 'it',      name: 'IT-стартап',           icon: '💻', baseCost: 2800000,   baseIncome: 11500,     desc: 'Пока только идея, но уже с офисом' },
+  { id: 'factory', name: 'Завод',                icon: '🏭', baseCost: 38000000,  baseIncome: 78000,     desc: 'Промышленный гигант региона' },
+  { id: 'oil',     name: 'Нефтяная вышка',       icon: '🛢️', baseCost: 460000000, baseIncome: 540000,    desc: 'Чёрное золото, которое не кончается' },
+  { id: 'space',   name: 'Космическая компания', icon: '🚀', baseCost: 6500000000, baseIncome: 4000000,  desc: 'Туда, где ещё не ступала нога конкурента' },
+  { id: 'mega',    name: 'Мегакорпорация',       icon: '🏙️', baseCost: 95000000000, baseIncome: 30000000, desc: 'Вы контролируете всё. Почти.' },
+];
+
+const CONFIG = {
+  upgradeCostMult: 3,          // цена улучшения = baseCost × 3 × рост
+  upgradeCostGrowth: 1.8,      // рост цены улучшения за уровень
+  schoolBaseCost: 12000,
+  schoolCostGrowth: 6,
+  schoolBonus: 0.5,            // +50% за уровень
+  promoMultiplier: 1.67,
+  clickIncomeRatio: 0.2,       // сила клика = 20% от дохода в секунду
+  offlineCapHours: 4,
+};
+
+/* ═══════════════════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════════════════ */
+const DEFAULT_STATE = {
+  money: 0,
+  totalEarned: 0,
+  businesses: {},   // { id: { owned: bool, level: number } }
+  school: 0,
+  promoUsed: false,
+  lastSave: Date.now(),
+};
+
+let state = structuredClone(DEFAULT_STATE);
+
+/* ═══════════════════════════════════════════════════════════
+   NUMBER FORMATTING
+   ═══════════════════════════════════════════════════════════ */
+const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+
+function fmt(n) {
+  if (!isFinite(n)) return '∞';
+  if (n < 0) return '-' + fmt(-n);
+  if (n === 0) return '0';
+  if (n < 10) return (Math.round(n * 100) / 100).toString();
+  if (n < 1000) return Math.floor(n).toString();
+
+  const tier = Math.min(Math.floor(Math.log10(n) / 3), SUFFIXES.length - 1);
+  const scaled = n / Math.pow(1000, tier);
+  const decimals = scaled < 10 ? 2 : scaled < 100 ? 1 : 0;
+
+  return scaled.toFixed(decimals) + SUFFIXES[tier];
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BUSINESS LOGIC
+   ═══════════════════════════════════════════════════════════ */
+function getBizState(id) {
+  if (!state.businesses[id]) {
+    state.businesses[id] = { owned: false, level: 0 };
+  }
+  return state.businesses[id];
+}
+
+function bizIncome(b) {
+  const s = getBizState(b.id);
+  if (!s.owned) return 0;
+  return b.baseIncome * Math.pow(2, s.level - 1) * globalMultiplier();
+}
+
+function buyCost(b) {
+  return b.baseCost;
+}
+
+function upgradeCost(b) {
+  const s = getBizState(b.id);
+  return Math.floor(
+    b.baseCost * CONFIG.upgradeCostMult * Math.pow(CONFIG.upgradeCostGrowth, s.level - 1)
+  );
+}
+
+function schoolCost() {
+  return Math.floor(CONFIG.schoolBaseCost * Math.pow(CONFIG.schoolCostGrowth, state.school));
+}
+
+function globalMultiplier() {
+  const schoolMult = 1 + CONFIG.schoolBonus * state.school;
+  const promoMult = state.promoUsed ? CONFIG.promoMultiplier : 1;
+  return schoolMult * promoMult;
+}
+
+function totalIncomePerSec() {
+  let total = 0;
+  for (const b of BUSINESSES) {
+    const s = getBizState(b.id);
+    if (s.owned) {
+      total += b.baseIncome * Math.pow(2, s.level - 1) * globalMultiplier();
+    }
+  }
+  return total;
+}
+
+function clickPower() {
+  return Math.max(1, Math.floor(totalIncomePerSec() * CONFIG.clickIncomeRatio) + 1);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ACTIONS
+   ═══════════════════════════════════════════════════════════ */
+function buyBusiness(id) {
+  const b = BUSINESSES.find(x => x.id === id);
+  if (!b) return;
+  const cost = buyCost(b);
+  if (state.money < cost) return;
+
+  state.money -= cost;
+  const s = getBizState(id);
+  s.owned = true;
+  s.level = 1;
+
+  toast(`✅ ${b.name} куплен!`, 'success');
+  updateUI();
+  save();
+}
+
+function upgradeBusiness(id) {
+  const b = BUSINESSES.find(x => x.id === id);
+  if (!b) return;
+  const s = getBizState(id);
+  if (!s.owned) return;
+
+  const cost = upgradeCost(b);
+  if (state.money < cost) return;
+
+  state.money -= cost;
+  s.level++;
+
+  toast(`⬆️ ${b.name} → Ур. ${s.level}`, 'success');
+  updateUI();
+  save();
+}
+
+function buySchool() {
+  const cost = schoolCost();
+  if (state.money < cost) return;
+
+  state.money -= cost;
+  state.school++;
+
+  toast(`🎓 Бизнес-школа ур. ${state.school} — доход +${Math.round(CONFIG.schoolBonus * 100)}%`, 'success');
+  updateUI();
+  save();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PROMO
+   ═══════════════════════════════════════════════════════════ */
+function applyPromo() {
+  const input = document.getElementById('promoInput');
+  const code = input.value.trim().toLowerCase();
+  if (!code) return;
+
+  if (code === 'sixseven') {
+    if (state.promoUsed) {
+      toast('Этот промокод уже активирован', 'error');
+      input.value = '';
+      return;
+    }
+
+    state.promoUsed = true;
+    const bonus = Math.max(670, totalIncomePerSec() * 120, state.money);
+    state.money += bonus;
+    state.totalEarned += bonus;
+
+    renderAvatar();
+    document.getElementById('hint').innerHTML = '✨ Промокод активирован<br>Доход +67% навсегда';
+
+    toast(`🔥 SIX SEVEN! Аватарка 67 получена. +${fmt(bonus)} ₽ и ×1.67 дохода`, 'gold');
+    input.value = '';
+    updateUI();
+    save();
+    return;
+  }
+
+  toast('Неверный промокод', 'error');
+  input.value = '';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TOASTS
+   ═══════════════════════════════════════════════════════════ */
+function toast(text, type = '') {
+  const box = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast' + (type ? ' ' + type : '');
+  el.textContent = text;
+  box.appendChild(el);
+
+  setTimeout(() => {
+    el.style.transition = 'opacity 300ms, transform 300ms';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-12px)';
+    setTimeout(() => el.remove(), 300);
+  }, 2800);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UI — RENDERING
+   ═══════════════════════════════════════════════════════════ */
+const els = {
+  money: document.getElementById('money'),
+  ips: document.getElementById('ips'),
+  clickAmt: document.getElementById('clickAmt'),
+  multiplier: document.getElementById('multiplier'),
+  businesses: document.getElementById('businesses'),
+  avatar: document.getElementById('avatar'),
+  avatarName: document.getElementById('avatarName'),
+  hint: document.getElementById('hint'),
+};
+
+const bizRows = {};
+
+function buildBusinessUI() {
+  els.businesses.innerHTML = '';
+
+  for (const b of BUSINESSES) {
+    const card = document.createElement('div');
+    card.className = 'biz';
+    card.innerHTML = `
+      <div class="biz-icon">${b.icon}</div>
+      <div class="biz-content">
+        <div class="biz-name">
+          <span>${b.name}</span>
+          <span class="biz-level" style="display:none">Ур. 1</span>
+        </div>
+        <div class="biz-income">Не куплено</div>
+      </div>
+      <button class="action-btn buy">
+        <span class="btn-label">Купить</span>
+        <span class="btn-cost">0 ₽</span>
+      </button>
+    `;
+
+    const btn = card.querySelector('.action-btn');
+    btn.addEventListener('click', () => {
+      const s = getBizState(b.id);
+      if (s.owned) {
+        upgradeBusiness(b.id);
+      } else {
+        buyBusiness(b.id);
+      }
+    });
+
+    bizRows[b.id] = {
+      card,
+      level: card.querySelector('.biz-level'),
+      income: card.querySelector('.biz-income'),
+      btn,
+      btnLabel: btn.querySelector('.btn-label'),
+      btnCost: btn.querySelector('.btn-cost'),
+    };
+
+    els.businesses.appendChild(card);
+  }
+}
+
+function renderAvatar() {
+  if (state.promoUsed) {
+    els.avatar.textContent = '67';
+    els.avatar.classList.add('sixseven');
+    els.avatarName.textContent = 'SIX SEVEN';
+  } else {
+    els.avatar.textContent = '?';
+    els.avatar.classList.remove('sixseven');
+    els.avatarName.textContent = 'Гость';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UI — UPDATE
+   ═══════════════════════════════════════════════════════════ */
+let prevMoney = 0;
+
+function updateUI() {
+  // Balance
+  const moneyStr = fmt(state.money) + ' ₽';
+  if (els.money.textContent !== moneyStr) {
+    els.money.textContent = moneyStr;
+    if (state.money > prevMoney) {
+      els.money.classList.add('flash');
+      clearTimeout(updateUI._flashTimer);
+      updateUI._flashTimer = setTimeout(() => els.money.classList.remove('flash'), 200);
+    }
+    prevMoney = state.money;
+  }
+
+  // Income per sec
+  const ips = totalIncomePerSec();
+  els.ips.textContent = fmt(ips) + ' ₽/с';
+
+  // Click power
+  els.clickAmt.textContent = '+' + fmt(clickPower()) + ' ₽ за клик';
+
+  // Multiplier
+  els.multiplier.textContent = '×' + globalMultiplier().toFixed(2);
+
+  // Business rows
+  for (const b of BUSINESSES) {
+    const s = getBizState(b.id);
+    const row = bizRows[b.id];
+
+    if (!s.owned) {
+      const cost = buyCost(b);
+      const canAfford = state.money >= cost;
+
+      row.card.classList.remove('owned');
+      row.card.classList.toggle('locked', !canAfford);
+      row.level.style.display = 'none';
+      row.income.textContent = b.desc;
+      row.income.style.color = 'var(--text-tertiary)';
+
+      row.btn.className = 'action-btn buy';
+      row.btnLabel.textContent = 'Купить';
+      row.btnCost.textContent = fmt(cost) + ' ₽';
+      row.btn.disabled = !canAfford;
+    } else {
+      const cost = upgradeCost(b);
+      const canAfford = state.money >= cost;
+      const income = bizIncome(b);
+
+      row.card.classList.add('owned');
+      row.card.classList.remove('locked');
+
+      row.level.style.display = 'inline-block';
+      row.level.textContent = 'Ур. ' + s.level;
+
+      row.income.textContent = '+' + fmt(income) + ' ₽/с';
+      row.income.style.color = 'var(--accent-green)';
+
+      row.btn.className = 'action-btn upgrade';
+      row.btnLabel.textContent = 'Улучшить';
+      row.btnCost.textContent = fmt(cost) + ' ₽';
+      row.btn.disabled = !canAfford;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SAVE / LOAD
+   ═══════════════════════════════════════════════════════════ */
+const SAVE_KEY = 'businessEmpire_v2';
+
+function save() {
+  state.lastSave = Date.now();
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn('Не удалось сохранить прогресс:', e);
+  }
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+
+    const data = JSON.parse(raw);
+    state = Object.assign(structuredClone(DEFAULT_STATE), data);
+
+    // Восстановление структуры
+    state.businesses = data.businesses || {};
+
+    // Оффлайн-доход
+    if (state.lastSave) {
+      const elapsed = Math.min(
+        (Date.now() - state.lastSave) / 1000,
+        CONFIG.offlineCapHours * 3600
+      );
+
+      if (elapsed > 60) {
+        const gain = totalIncomePerSec() * elapsed;
+        if (gain > 0) {
+          state.money += gain;
+          state.totalEarned += gain;
+          setTimeout(() => {
+            toast(`💤 Пока вас не было: +${fmt(gain)} ₽`, 'success');
+          }, 800);
+        }
+      }
+    }
+  } catch (e) {
+    console.warn('Не удалось загрузить прогресс:', e);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   GAME LOOP
+   ═══════════════════════════════════════════════════════════ */
+let lastFrame = performance.now();
+let uiAccumulator = 0;
+
+function gameLoop(now) {
+  const dt = Math.min((now - lastFrame) / 1000, 0.5);
+  lastFrame = now;
+
+  const income = totalIncomePerSec() * dt;
+  if (income > 0) {
+    state.money += income;
+    state.totalEarned += income;
+  }
+
+  uiAccumulator += dt;
+  if (uiAccumulator >= 0.08) {
+    uiAccumulator = 0;
+    updateUI();
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   EVENT LISTENERS
+   ═══════════════════════════════════════════════════════════ */
+document.getElementById('workBtn').addEventListener('click', (e) => {
+  const amount = clickPower();
+  state.money += amount;
+  state.totalEarned += amount;
+
+  // Всплывающая цифра
+  const rect = e.currentTarget.getBoundingClientRect();
+  const fl = document.createElement('div');
+  fl.className = 'float';
+  fl.textContent = '+' + fmt(amount) + ' ₽';
+  fl.style.left = (rect.left + rect.width / 2 + (Math.random() * 60 - 30)) + 'px';
+  fl.style.top = (rect.top + 12) + 'px';
+  document.body.appendChild(fl);
+  setTimeout(() => fl.remove(), 950);
+
+  updateUI();
+});
+
+document.getElementById('promoBtn').addEventListener('click', applyPromo);
+document.getElementById('promoInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') applyPromo();
+});
+
+// Автосохранение
+setInterval(save, 5000);
+window.addEventListener('beforeunload', save);
+
+// Сохранение при уходе в фон
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) save();
+});
+
+/* ═══════════════════════════════════════════════════════════
+   BOOTSTRAP
+   ═══════════════════════════════════════════════════════════ */
+function init() {
+  load();
+  buildBusinessUI();
+  renderAvatar();
+
+  if (state.promoUsed) {
+    els.hint.innerHTML = '✨ Промокод активирован<br>Доход +67% навсегда';
+  }
+
+  updateUI();
+  requestAnimationFrame(gameLoop);
+}
+
+init();
+</script>
+</body>
+</html>
