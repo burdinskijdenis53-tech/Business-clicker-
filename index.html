@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💼 Бизнес Империя</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1200px 800px at 20% 0%, #1d2340 0%, #0d1020 45%, #06070f 100%);
+    color: #e6e9f5;
+    min-height: 100vh;
+    padding: 16px;
+  }
+
+  .app {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .panel {
+    background: rgba(22, 27, 48, 0.72);
+    border: 1px solid rgba(90, 110, 180, 0.22);
+    border-radius: 18px;
+    padding: 18px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  }
+
+  /* ---------- ЛЕВАЯ ПАНЕЛЬ ---------- */
+  .brand {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-align: center;
+    margin-bottom: 14px;
+    background: linear-gradient(90deg, #ffd36e, #ff8c42, #ff5f9e);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .avatar-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 34px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #262c47, #161a2b);
+    border: 2px solid #3a4265;
+    color: #7b83a8;
+    transition: .35s;
+    user-select: none;
+  }
+
+  .avatar.sixseven {
+    background: linear-gradient(135deg, #ffe066, #ff9f1c, #ff2d95);
+    color: #17130a;
+    border-color: #ffe066;
+    box-shadow: 0 0 28px rgba(255, 180, 0, .75), 0 0 60px rgba(255, 45, 149, .35);
+    animation: pulseGlow 2s ease-in-out infinite;
+    font-size: 32px;
+    letter-spacing: -1px;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 22px rgba(255,180,0,.6), 0 0 50px rgba(255,45,149,.25); }
+    50%      { transform: scale(1.06); box-shadow: 0 0 38px rgba(255,180,0,.95), 0 0 80px rgba(255,45,149,.5); }
+  }
+
+  .avatar-name { font-size: 12px; color: #8c94b8; letter-spacing: 1px; text-transform: uppercase; }
+
+  .stat {
+    background: rgba(12, 16, 32, 0.65);
+    border: 1px solid rgba(90, 110, 180, 0.16);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: #7780a8; }
+  .stat-value { font-size: 24px; font-weight: 800; color: #ffd36e; margin-top: 2px; }
+  .stat-value.small { font-size: 16px; color: #6ee7a8; }
+
+  .work-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 16px;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 800;
+    color: #16130a;
+    background: linear-gradient(135deg, #ffd36e, #ff9f1c);
+    box-shadow: 0 8px 22px rgba(255, 159, 28, .35);
+    transition: .15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .work-btn small { font-size: 11px; font-weight: 700; opacity: .75; }
+  .work-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(255, 159, 28, .5); }
+  .work-btn:active { transform: scale(.97); }
+
+  .promo {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .promo input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(90, 110, 180, 0.35);
+    background: rgba(9, 12, 24, 0.85);
+    color: #e6e9f5;
+    font-size: 13px;
+    outline: none;
+    transition: .2s;
+  }
+  .promo input:focus { border-color: #ffd36e; box-shadow: 0 0 0 3px rgba(255, 211, 110, .12); }
+  .promo button {
+    padding: 11px 16px;
+    border-radius: 11px;
+    border: 1px solid rgba(90, 110, 180, 0.35);
+    background: linear-gradient(135deg, #3b4372, #2a3055);
+    color: #dfe4ff;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .15s;
+  }
+  .promo button:hover { background: linear-gradient(135deg, #4c5690, #363d6b); }
+
+  .hint { font-size: 11px; color: #616a92; margin-top: 10px; line-height: 1.5; text-align: center; }
+
+  /* ---------- ПРАВАЯ ПАНЕЛЬ ---------- */
+  .right h2 {
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1.6px;
+    color: #8891b8;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .right h2 span { font-size: 12px; color: #ffd36e; letter-spacing: 0; }
+
+  .list { display: flex; flex-direction: column; gap: 10px; }
+
+  .biz {
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(34, 41, 72, .8), rgba(20, 25, 45, .8));
+    border: 1px solid rgba(90, 110, 180, 0.18);
+    transition: .2s;
+  }
+  .biz:hover { border-color: rgba(255, 211, 110, .35); transform: translateX(3px); }
+  .biz.locked { opacity: .42; filter: grayscale(.55); }
+  .biz.owned { border-color: rgba(110, 231, 168, .3); }
+
+  .biz-icon {
+    width: 48px; height: 48px;
+    display: grid; place-items: center;
+    font-size: 24px;
+    border-radius: 12px;
+    background: rgba(9, 12, 24, .7);
+    border: 1px solid rgba(90, 110, 180, .2);
+  }
+
+  .biz-name { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+  .biz-name .count {
+    font-size: 11px;
+    color: #16130a;
+    background: linear-gradient(135deg, #ffd36e, #ff9f1c);
+    padding: 1px 7px;
+    border-radius: 20px;
+    margin-left: 6px;
+    font-weight: 900;
+  }
+  .biz-inc { font-size: 12px; color: #6ee7a8; }
+
+  .biz-actions { display: flex; gap: 8px; }
+
+  .biz button {
+    min-width: 92px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    transition: .15s;
+    line-height: 1.25;
+  }
+  .biz button small { font-size: 10px; font-weight: 700; opacity: .85; }
+
+  .buy { background: linear-gradient(135deg, #2ecc71, #1fa85a); color: #06210f; }
+  .buy:hover:not(:disabled) { filter: brightness(1.15); transform: translateY(-1px); }
+
+  .upg { background: linear-gradient(135deg, #7b5cff, #4f34d6); color: #ece8ff; }
+  .upg:hover:not(:disabled) { filter: brightness(1.2); transform: translateY(-1px); }
+
+  .biz button:disabled {
+    background: rgba(60, 68, 100, .45);
+    color: #6a729a;
+    cursor: not-allowed;
+    border-color: rgba(90, 110, 180, .15);
+  }
+
+  /* ---------- ВСПЛЫВАЮЩИЕ ЦИФРЫ / УВЕДОМЛЕНИЯ ---------- */
+  .float {
+    position: fixed;
+    pointer-events: none;
+    font-weight: 900;
+    font-size: 20px;
+    color: #ffd36e;
+    text-shadow: 0 2px 10px rgba(0,0,0,.8);
+    animation: floatUp .9s ease-out forwards;
+    z-index: 999;
+  }
+  @keyframes floatUp {
+    0%   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -70px) scale(1.35); }
+  }
+
+  #toasts {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 1000;
+    align-items: center;
+  }
+  .toast {
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: rgba(22, 27, 48, .96);
+    border: 1px solid rgba(255, 211, 110, .45);
+    color: #ffe9b0;
+    font-weight: 700;
+    font-size: 13px;
+    box-shadow: 0 12px 34px rgba(0,0,0,.6);
+    animation: toastIn .3s ease-out;
+    max-width: 90vw;
+    text-align: center;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-14px); } }
+
+  /* ---------- АДАПТИВ ---------- */
+  @media (max-width: 880px) {
+    .app { grid-template-columns: 1fr; }
+    .biz { grid-template-columns: 42px 1fr; }
+    .biz-actions { grid-column: 1 / -1; }
+    .biz button { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ЛЕВАЯ ПАНЕЛЬ: баланс, аватарка, кнопка "Работать", промокод -->
+  <aside class="panel">
+    <div class="brand">💼 БИЗНЕС ИМПЕРИЯ</div>
+
+    <div class="avatar-wrap">
+      <div class="avatar" id="avatar">👤</div>
+      <div class="avatar-name" id="avatarName">Гость</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">Баланс</div>
+      <div class="stat-value" id="money">0 ₽</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">Доход в секунду</div>
+      <div class="stat-value small" id="ips">0 ₽/с</div>
+    </div>
+
+    <button class="work-btn" id="workBtn">
+      РАБОТАТЬ
+      <small id="clickAmt">+1 ₽</small>
+    </button>
+
+    <div class="promo">
+      <input id="promoInput" placeholder="Промокод..." maxlength="24" autocomplete="off">
+      <button id="promoBtn">ОК</button>
+    </div>
+
+    <div class="hint" id="hint">
+      Подсказка: где-то спрятан секретный код 👀
+    </div>
+  </aside>
+
+  <!-- ПРАВАЯ ПАНЕЛЬ: список бизнесов -->
+  <main class="panel right">
+    <h2>Мои бизнесы <span id="multInfo"></span></h2>
+    <div class="list" id="list"></div>
+  </main>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+/* ============================================================
+   ДАННЫЕ БИЗНЕСОВ
+   baseCost  — начальная цена покупки
+   baseIncome — доход в секунду за одну единицу
+   ============================================================ */
+const BUSINESSES = [
+  { id:'lemon',   name:'Лимонный киоск',        icon:'🍋', baseCost:15,        baseIncome:1 },
+  { id:'coffee',  name:'Кофейня',               icon:'☕', baseCost:130,       baseIncome:7 },
+  { id:'bakery',  name:'Пекарня',               icon:'🥐', baseCost:1600,      baseIncome:45 },
+  { id:'shop',    name:'Магазин одежды',        icon:'👕', baseCost:20000,     baseIncome:280 },
+  { id:'rest',    name:'Ресторан',              icon:'🍽️', baseCost:250000,    baseIncome:1800 },
+  { id:'it',      name:'IT-стартап',            icon:'💻', baseCost:3000000,   baseIncome:12000 },
+  { id:'factory', name:'Завод',                 icon:'🏭', baseCost:40000000,  baseIncome:80000 },
+  { id:'oil',     name:'Нефтяная вышка',        icon:'🛢️', baseCost:500000000, baseIncome:550000 },
+  { id:'space',   name:'Космическая компания',  icon:'🚀', baseCost:7e9,       baseIncome:4000000 },
+  { id:'mega',    name:'Мегакорпорация',        icon:'🏙️', baseCost:1e11,      baseIncome:30000000 },
+];
+
+const COST_GROWTH = 1.15;       // во сколько раз растёт цена покупки
+const UPG_COST_BASE = 30;       // базовая цена улучшения = baseCost × 30
+const UPG_COST_GROWTH = 3;      // рост цены улучшения
+const UPG_INCOME_MULT = 2;      // улучшение удваивает доход
+const SCHOOL_BASE_COST = 12000; // бизнес-школа
+const SCHOOL_COST_GROWTH = 6;
+const SCHOOL_BONUS = 0.5;       // +50% ко всему доходу за уровень
+
+/* ============================================================
+   СОСТОЯНИЕ ИГРЫ
+   ============================================================ */
+const DEFAULT_STATE = {
+  money: 0,
+  totalEarned: 0,
+  counts: {},      // id бизнеса -> сколько куплено
+  upg: {},         // id бизнеса -> уровень улучшения
+  school: 0,       // уровень бизнес-школы
+  promoUsed: false,
+  lastSave: Date.now()
+};
+
+let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+/* ============================================================
+   ФОРМАТИРОВАНИЕ БОЛЬШИХ ЧИСЕЛ (1.2K, 3.4M, 5B ...)
+   ============================================================ */
+const SUFFIX = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+
+function fmt(n) {
+  if (!isFinite(n)) return '∞';
+  if (n < 0) return '-' + fmt(-n);
+  if (n < 1000) {
+    if (n === 0) return '0';
+    if (n < 10) return (Math.round(n * 100) / 100).toString();
+    return Math.floor(n).toString();
+  }
+  let tier = Math.floor(Math.log10(n) / 3);
+  tier = Math.min(tier, SUFFIX.length - 1);
+  const scaled = n / Math.pow(1000, tier);
+  return scaled.toFixed(scaled < 10 ? 2 : scaled < 100 ? 1 : 0) + SUFFIX[tier];
+}
+
+/* ============================================================
+   ЭКОНОМИКА
+   ============================================================ */
+function globalMultiplier() {
+  let m = 1 + SCHOOL_BONUS * state.school;
+  if (state.promoUsed) m *= 1.67; // бонус от аватарки 67
+  return m;
+}
+
+function incomePerSec() {
+  let base = 0;
+  for (const b of BUSINESSES) {
+    const count = state.counts[b.id] || 0;
+    if (count > 0) {
+      const lvl = state.upg[b.id] || 0;
+      base += count * b.baseIncome * Math.pow(UPG_INCOME_MULT, lvl);
+    }
+  }
+  return base * globalMultiplier();
+}
+
+function clickPower() {
+  return Math.max(1, incomePerSec() * 0.05);
+}
+
+function buyCost(b) {
+  const c = state.counts[b.id] || 0;
+  return Math.ceil(b.baseCost * Math.pow(COST_GROWTH, c));
+}
+
+function upgradeCost(b) {
+  const lvl = state.upg[b.id] || 0;
+  return Math.ceil(b.baseCost * UPG_COST_BASE * Math.pow(UPG_COST_GROWTH, lvl));
+}
+
+function schoolCost() {
+  return Math.ceil(SCHOOL_BASE_COST * Math.pow(SCHOOL_COST_GROWTH, state.school));
+}
+
+/* ============================================================
+   ДЕЙСТВИЯ
+   ============================================================ */
+function buyBusiness(id) {
+  const b = BUSINESSES.find(x => x.id === id);
+  const cost = buyCost(b);
+  if (state.money < cost) return;
+  state.money -= cost;
+  state.counts[id] = (state.counts[id] || 0) + 1;
+  updateUI();
+  save();
+}
+
+function upgradeBusiness(id) {
+  const b = BUSINESSES.find(x => x.id === id);
+  const cost = upgradeCost(b);
+  if (state.money < cost) return;
+  state.money -= cost;
+  state.upg[id] = (state.upg[id] || 0) + 1;
+  toast(`⬆️ ${b.name} улучшен! Доход ×${UPG_INCOME_MULT}`);
+  updateUI();
+  save();
+}
+
+function buySchool() {
+  const cost = schoolCost();
+  if (state.money < cost) return;
+  state.money -= cost;
+  state.school++;
+  toast(`🎓 Бизнес-школа ур. ${state.school} — весь доход +${Math.round(SCHOOL_BONUS * 100)}%`);
+  updateUI();
+  save();
+}
+
+/* ============================================================
+   ПРОМОКОДЫ
+   ============================================================ */
+function applyPromo() {
+  const input = document.getElementById('promoInput');
+  const code = input.value.trim().toLowerCase();
+
+  if (!code) return;
+
+  if (code === 'sixseven') {
+    if (state.promoUsed) {
+      toast('⚠️ Этот промокод уже активирован');
+      input.value = '';
+      return;
+    }
+    state.promoUsed = true;
+    const bonus = Math.max(67, incomePerSec() * 60, 670);
+    state.money += bonus;
+    state.totalEarned += bonus;
+
+    document.getElementById('avatar').textContent = '67';
+    document.getElementById('avatar').classList.add('sixseven');
+    document.getElementById('avatarName').textContent = 'SIX SEVEN';
+    document.getElementById('hint').innerHTML = '✨ Промокод активирован!<br>Доход +67% навсегда';
+
+    toast(`🔥 SIX SEVEN! Аватарка 67 получена! +${fmt(bonus)} ₽ и +67% дохода`);
+    input.value = '';
+    updateUI();
+    save();
+    return;
+  }
+
+  toast('❌ Неверный промокод');
+  input.value = '';
+}
+
+/* ============================================================
+   УВЕДОМЛЕНИЯ (ТОСТЫ)
+   ============================================================ */
+function toast(text) {
+  const box = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = text;
+  box.appendChild(el);
+  setTimeout(() => {
+    el.style.transition = 'opacity .4s, transform .4s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-14px)';
+    setTimeout(() => el.remove(), 400);
+  }, 2600);
+}
+
+/* ============================================================
+   ПОСТРОЕНИЕ ИНТЕРФЕЙСА
+   ============================================================ */
+const rows = {};
+
+function buildUI() {
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+
+  // Кнопка "Бизнес-школа" (глобальное улучшение)
+  const schoolEl = document.createElement('div');
+  schoolEl.className = 'biz';
+  schoolEl.innerHTML = `
+    <div class="biz-icon">🎓</div>
+    <div class="biz-info">
+      <div class="biz-name">Бизнес-школа <span class="count">ур. 0</span></div>
+      <div class="biz-inc">+0% ко всему доходу</div>
+    </div>
+    <div class="biz-actions">
+      <button class="upg" style="min-width:140px">Пройти курс <small>0</small></button>
+    </div>`;
+  const sBtn = schoolEl.querySelector('.upg');
+  sBtn.onclick = buySchool;
+  rows.__school = {
+    el: schoolEl,
+    count: schoolEl.querySelector('.count'),
+    inc: schoolEl.querySelector('.biz-inc'),
+    btn: sBtn,
+    cost: sBtn.querySelector('small')
+  };
+  list.appendChild(schoolEl);
+
+  // Бизнесы
+  for (const b of BUSINESSES) {
+    const el = document.createElement('div');
+    el.className = 'biz';
+    el.innerHTML = `
+      <div class="biz-icon">${b.icon}</div>
+      <div class="biz-info">
+        <div class="biz-name">${b.name} <span class="count">x0</span></div>
+        <div class="biz-inc">+0 ₽/с</div>
+      </div>
+      <div class="biz-actions">
+        <button class="buy">Купить <small>0</small></button>
+        <button class="upg">Улучшить <small>0</small></button>
+      </div>`;
+
+    const buyBtn = el.querySelector('.buy');
+    const upgBtn = el.querySelector('.upg');
+    buyBtn.onclick = () => buyBusiness(b.id);
+    upgBtn.onclick = () => upgradeBusiness(b.id);
+
+    rows[b.id] = {
+      el,
+      count: el.querySelector('.count'),
+      inc: el.querySelector('.biz-inc'),
+      buyBtn, buyCost: buyBtn.querySelector('small'),
+      upgBtn, upgCost: upgBtn.querySelector('small')
+    };
+    list.appendChild(el);
+  }
+}
+
+/* ============================================================
+   ОБНОВЛЕНИЕ ИНТЕРФЕЙСА
+   ============================================================ */
+function updateUI() {
+  document.getElementById('money').textContent = fmt(state.money) + ' ₽';
+  document.getElementById('ips').textContent = fmt(incomePerSec()) + ' ₽/с';
+  document.getElementById('clickAmt').textContent = '+' + fmt(clickPower()) + ' ₽';
+
+  const m = globalMultiplier();
+  document.getElementById('multInfo').textContent = 'множитель ×' + (Math.round(m * 100) / 100);
+
+  // Бизнес-школа
+  const sc = schoolCost();
+  rows.__school.count.textContent = 'ур. ' + state.school;
+  rows.__school.inc.textContent = '+' + Math.round(state.school * SCHOOL_BONUS * 100) + '% ко всему доходу';
+  rows.__school.cost.textContent = fmt(sc) + ' ₽';
+  rows.__school.btn.disabled = state.money < sc;
+
+  // Бизнесы
+  for (const b of BUSINESSES) {
+    const r = rows[b.id];
+    const count = state.counts[b.id] || 0;
+    const lvl = state.upg[b.id] || 0;
+    const bc = buyCost(b);
+    const uc = upgradeCost(b);
+
+    r.count.textContent = 'x' + count;
+    const perUnit = b.baseIncome * Math.pow(UPG_INCOME_MULT, lvl) * globalMultiplier();
+    r.inc.textContent = '+' + fmt(count * perUnit) + ' ₽/с' + (lvl > 0 ? ` (ур.${lvl})` : '');
+
+    r.buyCost.textContent = fmt(bc) + ' ₽';
+    r.buyBtn.disabled = state.money < bc;
+
+    r.upgCost.textContent = fmt(uc) + ' ₽';
+    r.upgBtn.disabled = state.money < uc;
+
+    r.el.classList.toggle('owned', count > 0);
+    r.el.classList.toggle('locked', count === 0 && bc > state.money * 3);
+  }
+}
+
+/* ============================================================
+   СОХРАНЕНИЕ В БРАУЗЕРЕ
+   ============================================================ */
+const SAVE_KEY = 'bizEmpire_v1';
+
+function save() {
+  state.lastSave = Date.now();
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch (e) { /* ignore */ }
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), data);
+    state.counts = data.counts || {};
+    state.upg = data.upg || {};
+
+    // Оффлайн-доход (максимум 4 часа)
+    if (state.lastSave) {
+      const elapsed = Math.min((Date.now() - state.lastSave) / 1000, 4 * 3600);
+      if (elapsed > 60) {
+        const gain = incomePerSec() * elapsed;
+        if (gain > 0) {
+          state.money += gain;
+          state.totalEarned += gain;
+          setTimeout(() => toast(`💤 Пока вас не было: +${fmt(gain)} ₽`), 700);
+        }
+      }
+    }
+  } catch (e) { /* ignore */ }
+}
+
+/* ============================================================
+   ИГРОВОЙ ЦИКЛ (rAF)
+   ============================================================ */
+let last = performance.now();
+let uiAccum = 0;
+
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.5);
+  last = now;
+
+  const gain = incomePerSec() * dt;
+  if (gain > 0) {
+    state.money += gain;
+    state.totalEarned += gain;
+  }
+
+  uiAccum += dt;
+  if (uiAccum >= 0.1) {
+    uiAccum = 0;
+    updateUI();
+  }
+
+  requestAnimationFrame(loop);
+}
+
+/* ============================================================
+   КЛИК "РАБОТАТЬ" + всплывающая цифра
+   ============================================================ */
+document.getElementById('workBtn').addEventListener('click', (e) => {
+  const amount = clickPower();
+  state.money += amount;
+  state.totalEarned += amount;
+
+  const rect = e.currentTarget.getBoundingClientRect();
+  const fl = document.createElement('div');
+  fl.className = 'float';
+  fl.textContent = '+' + fmt(amount) + ' ₽';
+  fl.style.left = (rect.left + rect.width / 2 + (Math.random() * 60 - 30)) + 'px';
+  fl.style.top = (rect.top + 10) + 'px';
+  document.body.appendChild(fl);
+  setTimeout(() => fl.remove(), 900);
+
+  updateUI();
+});
+
+/* ============================================================
+   ПРОМОКОД
+   ============================================================ */
+document.getElementById('promoBtn').addEventListener('click', applyPromo);
+document.getElementById('promoInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') applyPromo();
+});
+
+/* ============================================================
+   АВТОСОХРАНЕНИЕ
+   ============================================================ */
+setInterval(save, 5000);
+window.addEventListener('beforeunload', save);
+
+/* ============================================================
+   СТАРТ
+   ============================================================ */
+load();
+buildUI();
+
+// Восстанавливаем аватарку, если промокод уже был активирован
+if (state.promoUsed) {
+  document.getElementById('avatar').textContent = '67';
+  document.getElementById('avatar').classList.add('sixseven');
+  document.getElementById('avatarName').textContent = 'SIX SEVEN';
+  document.getElementById('hint').innerHTML = '✨ Промокод активирован!<br>Доход +67% навсегда';
+}
+
+updateUI();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
